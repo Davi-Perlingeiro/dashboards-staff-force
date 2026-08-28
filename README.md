@@ -33,6 +33,7 @@ configurado não expõe os dados.
 | `DASH_SENHA` | sim | — | Senha de acesso. Sem ela o site fica fechado. |
 | `DASH_USUARIO` | não | `staff` | Usuário do login. |
 | `PORT` | não | `3000` | Definida automaticamente pelo Railway. |
+| `DADOS_DIR` | não | `./dados` | Onde gravar os dados salvos. No Railway aponta para o volume `/dados`. |
 
 Defina a senha no painel do Railway, em **Variables**, ou pelo terminal:
 
@@ -42,6 +43,30 @@ railway variables --set "DASH_SENHA=sua-senha-aqui"
 
 A rota `/healthz` fica aberta sem autenticação, porque o Railway a usa para verificar se
 o serviço está de pé. Ela não devolve dado nenhum.
+
+## Atualizar os dados pelo navegador
+
+Cada dashboard tem um botão **Carregar planilha**. Depois de carregar, aparece
+**Salvar no servidor**: a página envia os dados já processados para cá, o servidor grava
+em disco, e todo mundo que abrir passa a ver essa versão.
+
+A planilha em si nunca sobe — quem lê o `.xlsx`/`.xlsm` é o navegador de quem carregou.
+O que trafega é só o JSON com os números que os gráficos usam.
+
+| Rota | O que faz |
+|---|---|
+| `GET /api/dados/:painel` | Devolve os dados salvos, ou 404 se ainda não houver |
+| `POST /api/dados/:painel` | Grava (valida o formato antes; grava de forma atômica) |
+| `DELETE /api/dados/:painel` | Apaga, voltando aos dados embutidos no HTML |
+
+`:painel` é `receita` ou `faturamento`. Tudo exige o mesmo login do site.
+
+Os dados salvos ficam no volume montado em `/dados` (variável `DADOS_DIR`), então
+sobrevivem a novos deploys. Rodando local sem essa variável, vão para `./dados`.
+
+Na faixa do topo dá para voltar aos dados embutidos a qualquer momento, com
+**usar os dados embutidos** — útil quando alguém salvou algo errado, ou quando você
+regravou os dados pelo `atualizar-*.py` e quer que o HTML volte a mandar.
 
 ## Publicar uma atualização
 
