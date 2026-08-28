@@ -1,0 +1,13 @@
+# Dashboards com dados financeiros embutidos: vao apenas para o Railway,
+# nunca para este repositorio publico. Ver README.md.
+public/dashboard-*.html
+
+# Planilhas de origem
+*.xlsx
+*.xlsm
+*.xls
+
+node_modules/
+.railway/
+.env
+.DS_Store
