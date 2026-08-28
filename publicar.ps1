@@ -40,16 +40,25 @@ foreach ($d in $dashboards) {
     Write-Host "  + $d ($tam KB)"
 }
 
-# 4. leva a configuracao do projeto Railway junto, se ja existir
-$cfg = Join-Path $repo '.railway'
-if (Test-Path $cfg) { Copy-Item $cfg $staging -Recurse }
+# 4. deploy
+# O projeto/servico sao informados explicitamente: a pasta de staging e
+# recriada a cada execucao, entao o vinculo que o Railway guarda por caminho
+# se perde e ele nao consegue adivinhar o destino sozinho.
+$projeto = '277cc769-90a4-4a21-a850-48ca0f8172ea'
+$servico = 'dashboards-staff-force'
 
-# 5. deploy
 Write-Host ''
 Write-Host 'Enviando para o Railway...'
 Push-Location $staging
 try {
-    railway up --detach
+    railway up --detach --service $servico
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host ''
+        Write-Host 'Falhou. Se o erro foi de vinculo, refaca com:' -ForegroundColor Yellow
+        Write-Host "  cd $staging"
+        Write-Host "  railway link --project $projeto --service $servico"
+        throw "railway up terminou com codigo $LASTEXITCODE"
+    }
 } finally {
     Pop-Location
 }
